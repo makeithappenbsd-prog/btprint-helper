@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Opening secure card page…</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#f4f1ea; color:#1e2723;
+         display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
+  .box { background:#fff; padding:28px 32px; border-radius:10px; box-shadow:0 4px 18px rgba(0,0,0,.08); max-width:420px; text-align:center; }
+  button { margin-top:14px; padding:10px 18px; font-size:15px; border:0; border-radius:6px; background:#1f7a82; color:#fff; cursor:pointer; }
+  .err { color:#b23a28; }
+</style>
+</head>
+<body>
+<div class="box">
+  <p id="msg">Opening Authorize.net's secure card page…</p>
+  <form id="f" method="post" action="https://accept.authorize.net/payment/payment">
+    <input type="hidden" name="token" id="token">
+    <button type="submit" id="btn" hidden>Continue to card page</button>
+  </form>
+</div>
+<script>
+/* Bridge for the Kesarim Monsey Zoho apps: Zoho Creator cannot POST a form to another site, and
+   Authorize.net's hosted card page (Accept Hosted) must be opened by a POST of a one-time token.
+   The app opens this page as  .../pay/#token=<token>[&test=1]. The token sits after "#", so it is never
+   sent to GitHub. This page stores nothing and sees no card data: the card is typed on Authorize.net. */
+(function () {
+  var p = new URLSearchParams(location.hash.replace(/^#/, ""));
+  var t = p.get("token") || "";
+  if (p.get("test") === "1") {
+    document.getElementById("f").action = "https://test.authorize.net/payment/payment";
+  }
+  if (!t) {
+    var m = document.getElementById("msg");
+    m.className = "err";
+    m.textContent = "No payment token. Close this tab and press Charge card again in the app.";
+    return;
+  }
+  document.getElementById("token").value = t;
+  history.replaceState(null, "", location.pathname);
+  document.getElementById("btn").hidden = false;
+  document.getElementById("f").submit();
+})();
+</script>
+</body>
+</html>
